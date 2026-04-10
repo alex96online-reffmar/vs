@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>SPL | Carousel Studio Pro</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    
+    <style>
+        :root {
+            /* Палитра в стиле SPL */
+            --spl-bg: #FCFBFC; 
+            --spl-panel: #FFFFFF; 
+            --spl-text-dark: #2A1724; 
+            --spl-text-light: #6A5A66; 
+            --spl-accent-purple: #F4EAF5; 
+            --spl-accent-green: #153E31; 
+            --spl-btn-dark: #371A30; 
+            --spl-border: #EAE3EB;
+            
+            --font-main: 'Montserrat', sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            background-color: var(--spl-bg);
+            color: var(--spl-text-dark);
+            font-family: var(--font-main);
+            overflow: hidden;
+        }
+
+        body {
+            display: flex;
+            flex-direction: row;
+        }
+
+        /* --- АДАПТИВНОСТЬ ДЛЯ IPHONE / MOBILE --- */
+        @media (max-width: 900px) {
+            body {
+                flex-direction: column;
+                overflow-y: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+            .sidebar {
+                width: 100% !important;
+                height: auto !important;
+                border-right: none !important;
+                border-top: 1px solid var(--spl-border);
+                padding: 20px 16px env(safe-area-inset-bottom, 24px) 16px !important;
+                border-radius: 30px 30px 0 0;
+                box-shadow: 0 -10px 40px rgba(42, 23, 36, 0.05);
+            }
+            .preview-area {
+                width: 100%;
+                height: 55vh !important; 
+                min-height: 380px;
+                padding: 16px !important;
+                order: -1; 
+                position: sticky;
+                top: 0;
+                z-index: 50;
+                background: var(--spl-bg);
+            }
+            .editor-form {
+                overflow-y: visible !important;
+            }
+        }
+
+        /* --- ПУЛЬТ УПРАВЛЕНИЯ (SIDEBAR) --- */
+        .sidebar {
+            width: 420px;
+            background: var(--spl-panel);
+            border-right: 1px solid var(--spl-border);
+            display: flex;
+            flex-direction: column;
+            padding: 32px 24px;
+            z-index: 100;
+            box-shadow: 10px 0 40px rgba(42, 23, 36, 0.03);
+        }
+
+        .brand-header {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--spl-text-dark);
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .brand-header span {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--spl-btn-dark);
+            background: var(--spl-accent-purple);
+            padding: 6px 12px;
+            border-radius: 20px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .nav-controls {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--spl-bg);
+            padding: 6px;
+            border-radius: 50px;
+            border: 1px solid var(--spl-border);
+            margin-bottom: 24px;
+        }
+
+        .nav-btn {
+            background: transparent;
+            border: none;
+            color: var(--spl-text-dark);
+            cursor: pointer;
+            padding: 10px 16px;
+            font-family: var(--font-main);
+            font-weight: 600;
+            font-size: 13px;
+            border-radius: 50px;
+            transition: 0.2s;
+        }
+
+        .nav-btn:hover:not(:disabled) {
+            background: var(--spl-accent-purple);
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .slide-indicator {
+            font-weight: 600;
+            font-size: 14px;
+            color: var(--spl-btn-dark);
+        }
+
+        .editor-form {
+            flex: 1;
+            overflow-y: auto;
+            padding-right: 8px;
+            scrollbar-width: none;
+        }
+        .editor-form::-webkit-scrollbar { display: none; }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--spl-text-light);
+            margin-bottom: 8px;
+            margin-left: 4px;
+        }
+
+        .form-control {
+            width: 100%;
+            background: var(--spl-bg);
+            border: 1px solid var(--spl-border);
+            color: var(--spl-text-dark);
+            padding: 16px;
+            font-size: 14px;
+            font-family: var(--font-main);
+            font-weight: 500;
+            outline: none;
+            transition: 0.2s;
+            border-radius: 16px;
+        }
+
+        .form-control:focus {
+            border-color: var(--spl-btn-dark);
+            background: #fff;
+            box-shadow: 0 0 0 3px var(--spl-accent-purple);
+        }
+
+        textarea.form-control {
+            resize: vertical;
+            min-height: 100px;
+            line-height: 1.5;
+        }
+
+        .export-actions {
+            margin-top: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 18px;
+            border: 2px solid transparent;
+            font-family: var(--font-main);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            border-radius: 50px;
+        }
+
+        .btn-primary {
+            background: var(--spl-btn-dark);
+            color: #fff;
+        }
+        .btn-primary:active { transform: scale(0.98); }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--spl-btn-dark);
+            border-color: var(--spl-border);
+        }
+        .btn-secondary:active { background: var(--spl-accent-purple); }
+
+        /* --- PREVIEW AREA (Сцена) --- */
+        .preview-area {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--spl-bg);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .canvas-wrapper {
+            width: 1080px;
+            height: 1080px;
+            position: absolute;
+            transform-origin: center center;
+            box-shadow: 0 20px 60px rgba(42, 23, 36, 0.1);
+            border-radius: 2px;
+            background: #FFFFFF;
+        }
+
+        /* --- САМ СЛАЙД (1080x1080) --- */
+        .slide {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            /* Уменьшили боковые отступы, чтобы карточки стали шире */
+            padding: 120px 100px; 
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        /* Декоративная волна SPL */
+        .slide-blob {
+            position: absolute;
+            top: -10%;
+            right: -10%;
+            width: 900px;
+            height: 900px;
+            background: radial-gradient(circle, var(--spl-accent-purple) 0%, rgba(244,234,245,0) 70%);
+            border-radius: 50%;
+            z-index: 1;
+            opacity: 0.9;
+            filter: blur(50px);
+        }
+
+        .slide-bg-image {
+            position: absolute;
+            inset: 0;
+            background-size: cover;
+            background-position: center;
+            z-index: 2;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        /* Темно-сливовый оверлей */
+        .slide-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(150deg, rgba(106, 90, 102, 0.4) 0%, rgba(42, 23, 36, 0.95) 80%);
+            z-index: 3;
+        }
+
+        .slide-content {
+            position: relative;
+            z-index: 10;
+            max-width: 100%;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1; /* Заполняем пространство */
+            justify-content: center;
+        }
+
+        /* Цвета текста при наличии фото */
+        .has-photo .slide-title, 
+        .has-photo .slide-text, 
+        .has-photo .slide-subtitle,
+        .has-photo .brand-tag,
+        .has-photo .pagination,
+        .has-photo .slide-tag {
+            color: #FFFFFF !important;
+        }
+
+        .has-photo .slide-tag {
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+        }
+
+        .has-photo .slide-divider svg path {
+            stroke: #FFFFFF !important;
+        }
+
+        .slide-tag {
+            display: inline-block;
+            background: var(--spl-accent-purple);
+            color: var(--spl-btn-dark);
+            font-size: 24px; /* Было 20 */
+            font-weight: 600;
+            padding: 16px 36px;
+            border-radius: 50px;
+            margin-bottom: 30px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            align-self: flex-start;
+        }
+
+        .slide-title {
+            font-size: 76px; /* Было 65 */
+            line-height: 1.15;
+            font-weight: 700;
+            color: var(--spl-text-dark);
+            margin-bottom: 20px;
+            letter-spacing: -1px;
+            text-align: center;
+        }
+        
+        .slide-title.cover-title {
+            font-size: 90px; /* Было 75 */
+            text-align: left;
+            margin-bottom: 20px;
+        }
+
+        /* Подчеркивание SPL стало крупнее */
+        .slide-divider {
+            width: 320px; /* Было 250 */
+            height: 25px; /* Было 20 */
+            margin-bottom: 30px;
+        }
+        .slide-divider.center {
+            margin: 0 auto 50px auto;
+        }
+        .slide-divider svg {
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+        }
+
+        /* Увеличенные элементы Сравнения */
+        .comparison-container {
+            display: flex;
+            gap: 36px; /* Было 24 */
+            position: relative;
+            align-items: stretch;
+            width: 100%;
+            margin-bottom: 20px;
+        }
+        .comp-col {
+            flex: 1;
+            padding: 50px 40px; /* Было 35px 25px */
+            border-radius: 36px; /* Было 24 */
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 15px 40px rgba(42, 23, 36, 0.05);
+            justify-content: flex-start;
+        }
+        .comp-left {
+            background: #FFFFFF;
+            border: 1px solid rgba(0,0,0,0.03);
+        }
+        .comp-right {
+            background: var(--spl-accent-purple);
+        }
+        
+        /* Glassmorphism */
+        .has-photo .comp-left {
+            background: rgba(255,255,255,0.05);
+            backdrop-filter: blur(20px);
+            box-shadow: none;
+            border: 2px solid rgba(255,255,255,0.1);
+        }
+        .has-photo .comp-right {
+            background: rgba(244, 234, 245, 0.15);
+            backdrop-filter: blur(20px);
+            box-shadow: none;
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+        
+        .comp-title {
+            font-size: 38px; /* Было 26 */
+            font-weight: 700;
+            color: var(--spl-text-dark);
+            margin-bottom: 30px;
+            text-align: center;
+            border-bottom: 2px solid rgba(0,0,0,0.1);
+            padding-bottom: 20px;
+            line-height: 1.2;
+        }
+        .has-photo .comp-title { 
+            color: #FFF; 
+            border-bottom-color: rgba(255,255,255,0.2);
+        }
+        
+        .comp-text {
+            font-size: 30px; /* Было 22 */
+            line-height: 1.5; /* Улучшена читаемость */
+            color: var(--spl-text-light);
+            font-weight: 500;
+            white-space: pre-wrap;
+        }
+        .has-photo .comp-text { color: #F0EAF5; }
+        
+        /* Крупный значок VS */
+        .comp-vs {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            width: 80px; /* Было 56 */
+            height: 80px; /* Было 56 */
+            background: var(--spl-btn-dark);
+            color: #fff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 26px; /* Было 20 */
+            z-index: 5;
+            border: 8px solid var(--spl-bg); /* Было 5 */
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .has-photo .comp-vs {
+            border-color: rgba(42, 23, 36, 0.95);
+        }
+
+        /* Элементы Слайда 7 (CTA) - Массивные и яркие */
+        .cta-content {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            justify-content: center;
+            height: 100%;
+        }
+        .cta-title { font-size: 115px; margin-bottom: 20px; text-align: left; line-height: 1.1;}
+        .cta-text { margin-bottom: 80px; font-weight: 500; font-size: 46px; color: var(--spl-text-light); line-height: 1.4;}
+        .has-photo .cta-text { color: #F0EAF5; }
+        
+        .pill-button {
+            background-color: var(--spl-btn-dark);
+            color: #FFF;
+            padding: 34px 70px; /* Увеличена кнопка */
+            font-size: 38px;
+            font-weight: 600;
+            border-radius: 100px;
+            display: inline-flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .pill-button::after {
+            content: '↗';
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 50px;
+            height: 50px;
+            border: 3px solid #fff;
+            border-radius: 50%;
+            font-size: 30px;
+            padding-bottom: 4px;
+        }
+
+        /* Подвал - выровнен с новыми боковыми отступами */
+        .fixed-elements {
+            position: absolute;
+            bottom: 60px; 
+            left: 100px;  
+            right: 100px; 
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            z-index: 10;
+        }
+
+        .brand-tag {
+            font-size: 28px; /* Было 24 */
+            font-weight: 600;
+            color: var(--spl-btn-dark);
+            letter-spacing: 0.5px;
+        }
+
+        .pagination {
+            font-size: 28px; /* Было 24 */
+            font-weight: 500;
+            color: var(--spl-text-light);
+        }
+        .pagination span { 
+            color: var(--spl-btn-dark); 
+            font-weight: 700;
+        }
+
+        .loading-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(252, 251, 252, 0.9);
+            backdrop-filter: blur(10px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            color: var(--spl-btn-dark);
+            font-size: 20px;
+            font-weight: 600;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid var(--spl-accent-purple);
+            border-top: 4px solid var(--spl-btn-dark);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+    </style>
+</head>
+<body>
+
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner"></div>
+        <div>Создание дизайна...</div>
+    </div>
+
+    <!-- Пульт управления -->
+    <aside class="sidebar">
+        <div class="brand-header">
+            SPL Studio
+            <span id="slideTypeBadge">Обложка</span>
+        </div>
+        
+        <div class="nav-controls">
+            <button class="nav-btn" id="btnPrev" onclick="changeSlide(-1)">← Назад</button>
+            <div class="slide-indicator" id="slideIndicator">1 / 7</div>
+            <button class="nav-btn" id="btnNext" onclick="changeSlide(1)">Вперед →</button>
+        </div>
+
+        <div class="editor-form" id="editorForm"></div>
+
+        <div class="export-actions">
+            <button class="btn btn-primary" onclick="exportCurrentSlide()">Сохранить слайд</button>
+            <button class="btn btn-secondary" onclick="exportAllSlides()">Скачать карусель (7 шт)</button>
+        </div>
+    </aside>
+
+    <!-- Сцена -->
+    <main class="preview-area" id="previewArea">
+        <div class="canvas-wrapper" id="canvasWrapper">
+            <div class="slide" id="slideCanvas">
+                
+                <div class="slide-blob"></div>
+                <div class="slide-bg-image" id="slideBgImage"></div>
+                <div class="slide-overlay" id="slideOverlay" style="display: none;"></div>
+
+                <div class="slide-content" id="slideContent"></div>
+
+                <div class="fixed-elements">
+                    <div class="brand-tag">@fispetr</div>
+                    <div class="pagination" id="slidePagination"><span>01</span> / 07</div>
+                </div>
+                
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const slidesData = [
+            { 
+                id: 1, type: 'cover_comp', typeName: 'Обложка', tag: 'Выбор пути', 
+                title: 'Что выбираешь ты?', 
+                leftTitle: 'Стандартный бизнес', leftText: 'Высокие риски, найм,\nи постоянный стресс.', 
+                rightTitle: 'Бизнес с SPL', rightText: 'Свобода, логистика\nи масштабный рост.', image: null 
+            },
+            { 
+                id: 2, type: 'comparison', typeName: 'Сравнение', 
+                title: 'Вложения на старте', 
+                leftTitle: 'Обычный стартап', leftText: '• Покупка оборудования\n• Оплата аренды\n• Зарплаты сотрудникам\n• Бюджет на тесты', 
+                rightTitle: 'Партнерство SPL', rightText: '• 0₽ инвестиций\n• Бесплатное обучение\n• Готовая база\n• Поддержка лидера', image: null 
+            },
+            { 
+                id: 3, type: 'comparison', typeName: 'Сравнение', 
+                title: 'Уровень дохода', 
+                leftTitle: 'Фриланс / Найм', leftText: '• Потолок в доходе\n• Зависимость от часов\n• Ушел в отпуск = 0₽\n• Инфляция съедает', 
+                rightTitle: 'Система SPL', rightText: '• Доход без границ\n• Пассивный рост\n• Процент от команды\n• Геометрия роста', image: null 
+            },
+            { 
+                id: 4, type: 'comparison', typeName: 'Сравнение', 
+                title: 'Окружение', 
+                leftTitle: 'Одиночное плавание', leftText: '• Варишься в себе\n• Ошибки стоят дорого\n• Некому делегировать\n• Падение мотивации', 
+                rightTitle: 'Команда', rightText: '• Сильные лидеры\n• Готовые стратегии\n• Мероприятия\n• Энергия роста', image: null 
+            },
+            { 
+                id: 5, type: 'comparison', typeName: 'Сравнение', 
+                title: 'Продукт', 
+                leftTitle: 'Масс-маркет', leftText: '• Огромная конкуренция\n• Низкая маржа\n• Сложно выделиться\n• Нет вау-эффекта', 
+                rightTitle: 'Смарт-продукты', rightText: '• Умные формулы\n• Работа на уровне клеток\n• Высокий спрос\n• Вау-результаты', image: null 
+            },
+            { 
+                id: 6, type: 'comparison', typeName: 'Сравнение', 
+                title: 'Стиль жизни', 
+                leftTitle: 'Выгорание', leftText: '• Нет времени на семью\n• Работа в выходные\n• Привязка к месту\n• Хроническая усталость', 
+                rightTitle: 'Свобода', rightText: '• Управление с телефона\n• Время для близких\n• Путешествия\n• Жизнь в ресурсе', image: null 
+            },
+            { 
+                id: 7, type: 'cta', typeName: 'Призыв', 
+                title: 'Твоя очередь', 
+                text: 'Выбирай правильный путь. Открой для себя партнерство с SPL.', 
+                buttonText: 'Начать бизнес', image: null 
+            }
+        ];
+
+        let currentIndex = 0;
+
+        const previewArea = document.getElementById('previewArea');
+        const canvasWrapper = document.getElementById('canvasWrapper');
+        const editorForm = document.getElementById('editorForm');
+        
+        function resizeCanvas() {
+            const padding = window.innerWidth < 900 ? 32 : 80; 
+            const availableW = previewArea.clientWidth - padding;
+            const availableH = previewArea.clientHeight - padding;
+            const scale = Math.min(availableW / 1080, availableH / 1080);
+            canvasWrapper.style.transform = `scale(${scale})`;
+        }
+        
+        window.addEventListener('resize', resizeCanvas);
+        window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 200));
+
+        function renderEditor() {
+            const data = slidesData[currentIndex];
+            let html = '';
+
+            document.getElementById('slideTypeBadge').innerText = data.typeName;
+
+            const makeField = (key, label, isTextarea = false) => {
+                if(data[key] === undefined) return '';
+                if(isTextarea) {
+                    return `<div class="form-group"><label>${label}</label><textarea class="form-control" data-key="${key}">${data[key]}</textarea></div>`;
+                }
+                return `<div class="form-group"><label>${label}</label><input type="text" class="form-control" data-key="${key}" value="${data[key]}"></div>`;
+            };
+
+            if (data.type === 'cover_comp') {
+                html += makeField('tag', 'Тег-категория');
+                html += makeField('title', 'Главный заголовок');
+                html += makeField('leftTitle', 'Заголовок слева (Проблема)');
+                html += makeField('leftText', 'Текст слева', true);
+                html += makeField('rightTitle', 'Заголовок справа (Решение SPL)');
+                html += makeField('rightText', 'Текст справа', true);
+            } else if (data.type === 'comparison') {
+                html += makeField('title', 'Заголовок темы сравнения');
+                html += makeField('leftTitle', 'Левая карточка');
+                html += makeField('leftText', 'Текст (Каждый пункт с новой строки)', true);
+                html += makeField('rightTitle', 'Правая карточка');
+                html += makeField('rightText', 'Текст (Каждый пункт с новой строки)', true);
+            } else if (data.type === 'cta') {
+                html += makeField('title', 'Заголовок призыва', true);
+                html += makeField('text', 'Текст', true);
+                html += makeField('buttonText', 'Текст на кнопке');
+            }
+
+            html += `
+                <div class="form-group" style="margin-top: 30px; border-top: 1px solid var(--spl-border); padding-top: 20px;">
+                    <label>Фоновое изображение</label>
+                    <label class="btn btn-secondary" style="display: block; text-align: center; font-size: 13px;">
+                        <input type="file" accept="image/*" style="display: none;" onchange="handleImageUpload(event)">
+                        ${data.image ? '📸 Заменить фото' : '📸 Добавить фото'}
+                    </label>
+                    ${data.image ? `<button class="btn" style="margin-top: 8px; padding: 12px; font-size: 12px; background: #FDE8E8; color: #C81E1E; border: none;" onclick="removeImage()">🗑 Удалить фото</button>` : ''}
+                </div>`;
+
+            editorForm.innerHTML = html;
+
+            editorForm.querySelectorAll('.form-control').forEach(el => {
+                el.addEventListener('input', (e) => {
+                    slidesData[currentIndex][e.target.dataset.key] = e.target.value;
+                    renderSlide();
+                });
+            });
+
+            document.getElementById('btnPrev').disabled = currentIndex === 0;
+            document.getElementById('btnNext').disabled = currentIndex === slidesData.length - 1;
+            document.getElementById('slideIndicator').innerText = `${currentIndex + 1} / 7`;
+        }
+
+        function renderSlide() {
+            const data = slidesData[currentIndex];
+            const contentDiv = document.getElementById('slideContent');
+            const bgImg = document.getElementById('slideBgImage');
+            const bgOverlay = document.getElementById('slideOverlay');
+            const slideWrapper = document.getElementById('slideCanvas');
+            
+            const formatStr = (str) => str ? str.replace(/\n/g, '<br>') : '';
+
+            const handDrawnLine = `
+                <div class="slide-divider">
+                    <svg viewBox="0 0 200 15" preserveAspectRatio="none">
+                        <path d="M2,10 Q50,2 100,8 T198,5" stroke="var(--spl-accent-green)" stroke-width="3" fill="none" stroke-linecap="round"/>
+                        <path d="M10,14 Q80,10 180,12" stroke="var(--spl-text-light)" stroke-width="1.5" fill="none" opacity="0.5" stroke-linecap="round"/>
+                    </svg>
+                </div>
+            `;
+            
+            const handDrawnLineCenter = `
+                <div class="slide-divider center">
+                    <svg viewBox="0 0 200 15" preserveAspectRatio="none">
+                        <path d="M2,10 Q50,2 100,8 T198,5" stroke="var(--spl-accent-green)" stroke-width="3" fill="none" stroke-linecap="round"/>
+                        <path d="M10,14 Q80,10 180,12" stroke="var(--spl-text-light)" stroke-width="1.5" fill="none" opacity="0.5" stroke-linecap="round"/>
+                    </svg>
+                </div>
+            `;
+
+            if (data.image) {
+                bgImg.style.backgroundImage = `url(${data.image})`;
+                bgImg.style.opacity = '1';
+                bgOverlay.style.display = 'block';
+                slideWrapper.classList.add('has-photo');
+            } else {
+                bgImg.style.opacity = '0';
+                bgOverlay.style.display = 'none';
+                slideWrapper.classList.remove('has-photo');
+            }
+
+            let html = '';
+            
+            if (data.type === 'cover_comp') {
+                html = `
+                    <div class="slide-tag">${data.tag || ''}</div>
+                    <div class="slide-title cover-title">${formatStr(data.title)}</div>
+                    ${handDrawnLine}
+                    <div class="comparison-container">
+                        <div class="comp-col comp-left">
+                            <div class="comp-title">${formatStr(data.leftTitle)}</div>
+                            <div class="comp-text">${formatStr(data.leftText)}</div>
+                        </div>
+                        <div class="comp-vs">VS</div>
+                        <div class="comp-col comp-right">
+                            <div class="comp-title">${formatStr(data.rightTitle)}</div>
+                            <div class="comp-text">${formatStr(data.rightText)}</div>
+                        </div>
+                    </div>
+                `;
+            } else if (data.type === 'comparison') {
+                html = `
+                    <div class="slide-title" style="text-align: center; margin-bottom: 20px;">${formatStr(data.title)}</div>
+                    ${handDrawnLineCenter}
+                    <div class="comparison-container">
+                        <div class="comp-col comp-left">
+                            <div class="comp-title">${formatStr(data.leftTitle)}</div>
+                            <div class="comp-text">${formatStr(data.leftText)}</div>
+                        </div>
+                        <div class="comp-vs">VS</div>
+                        <div class="comp-col comp-right">
+                            <div class="comp-title">${formatStr(data.rightTitle)}</div>
+                            <div class="comp-text">${formatStr(data.rightText)}</div>
+                        </div>
+                    </div>
+                `;
+            } else if (data.type === 'cta') {
+                 html = `
+                    <div class="cta-content">
+                        <div class="slide-title cta-title">${formatStr(data.title)}</div>
+                        ${handDrawnLine}
+                        <div class="slide-text cta-text">${formatStr(data.text)}</div>
+                        ${data.buttonText ? `<div class="pill-button">${data.buttonText}</div>` : ''}
+                    </div>
+                `;
+            }
+
+            contentDiv.innerHTML = html;
+            
+            const numStr = String(currentIndex + 1).padStart(2, '0');
+            document.getElementById('slidePagination').innerHTML = `<span>${numStr}</span> / 07`;
+        }
+
+        function changeSlide(dir) {
+            let newIndex = currentIndex + dir;
+            if (newIndex >= 0 && newIndex < slidesData.length) {
+                currentIndex = newIndex;
+                renderEditor();
+                renderSlide();
+            }
+        }
+
+        function handleImageUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    slidesData[currentIndex].image = e.target.result;
+                    renderEditor();
+                    renderSlide();
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function removeImage() {
+            slidesData[currentIndex].image = null;
+            renderEditor();
+            renderSlide();
+        }
+
+        let touchStartX = 0;
+        previewArea.addEventListener('touchstart', e => {
+            touchStartX = e.changedTouches[0].screenX;
+        }, {passive: true});
+        
+        previewArea.addEventListener('touchend', e => {
+            let touchEndX = e.changedTouches[0].screenX;
+            let diff = touchEndX - touchStartX;
+            if (Math.abs(diff) > 50) {
+                if (diff > 0) changeSlide(-1);
+                else changeSlide(1);
+            }
+        }, {passive: true});
+
+        async function exportCurrentSlide(isSequence = false) {
+            const overlay = document.getElementById('loadingOverlay');
+            if(!isSequence) overlay.style.display = 'flex';
+            
+            const originalTransform = canvasWrapper.style.transform;
+            canvasWrapper.style.transform = 'scale(1)';
+            await new Promise(resolve => requestAnimationFrame(resolve));
+
+            try {
+                const canvas = await html2canvas(document.getElementById('slideCanvas'), {
+                    width: 1080,
+                    height: 1080,
+                    scale: 1,
+                    useCORS: true,
+                    backgroundColor: '#FCFBFC',
+                    logging: false
+                });
+
+                const link = document.createElement('a');
+                const num = String(currentIndex + 1).padStart(2, '0');
+                link.download = `SPL_Slide_${num}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+                
+            } catch(error) {
+                console.error("Ошибка:", error);
+                alert("Ошибка генерации слайда.");
+            } finally {
+                canvasWrapper.style.transform = originalTransform;
+                if(!isSequence) overlay.style.display = 'none';
+            }
+        }
+
+        async function exportAllSlides() {
+            const overlay = document.getElementById('loadingOverlay');
+            overlay.style.display = 'flex';
+            const originalIndex = currentIndex;
+            
+            try {
+                for(let i = 0; i < slidesData.length; i++) {
+                    currentIndex = i;
+                    renderEditor();
+                    renderSlide();
+                    await new Promise(r => setTimeout(r, 400));
+                    await exportCurrentSlide(true);
+                    await new Promise(r => setTimeout(r, 600)); 
+                }
+            } finally {
+                currentIndex = originalIndex;
+                renderEditor();
+                renderSlide();
+                overlay.style.display = 'none';
+            }
+        }
+
+        window.onload = () => {
+            document.fonts.ready.then(() => {
+                resizeCanvas();
+                renderEditor();
+                renderSlide();
+            });
+        };
+    </script>
+</body>
+</html>
